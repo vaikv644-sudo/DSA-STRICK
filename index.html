@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Mission Board</title>
+    <style>
+        :root {
+            --page: #10110f;
+            --ink: #f5f1e8;
+            --muted: #aaa397;
+            --soft: #d8d0c2;
+            --panel: #181916;
+            --panel-2: #20211e;
+            --line: #34362f;
+            --line-soft: rgba(255, 255, 255, 0.08);
+            --green: #30c46b;
+            --blue: #5da9ff;
+            --violet: #9f7aea;
+            --amber: #ffc857;
+            --coral: #ff6b57;
+            --shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+            --radius: 8px;
+            --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(circle at top left, rgba(93, 169, 255, 0.18), transparent 34rem),
+                linear-gradient(135deg, rgba(48, 196, 107, 0.11), transparent 22rem),
+                var(--page);
+            color: var(--ink);
+            font-family: var(--font);
+            line-height: 1.5;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.22;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 46px 46px;
+            mask-image: linear-gradient(to bottom, black, transparent 80%);
+        }
+
+        a { color: inherit; }
+        button, input, textarea { font: inherit; }
+        button { border: 0; }
+
+        .app-shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 28px 0 56px;
+        }
+
+        .topbar {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 18px;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(24, 25, 22, 0.84);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 6px;
+            border: 1px solid rgba(48, 196, 107, 0.6);
+            color: #d8ffe8;
+            background:
+                linear-gradient(135deg, rgba(48, 196, 107, 0.22), rgba(93, 169, 255, 0.16)),
+                #111712;
+            font-family: var(--mono);
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+        }
+
+        .eyebrow {
+            margin: 0 0 3px;
+            color: var(--green);
+            font-family: var(--mono);
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h1, h2, h3, p { margin-top: 0; }
+
+        h1 {
+            margin-bottom: 5px;
+            font-size: clamp(1.8rem, 3vw, 3.2rem);
+            line-height: 1.03;
+            letter-spacing: 0;
+        }
+
+        .subtitle {
+            max-width: 780px;
+            margin-bottom: 0;
+            color: var(--soft);
+            font-size: 1rem;
+        }
+
+        .date-stack {
+            display: grid;
+            justify-items: end;
+            gap: 6px;
+            min-width: 178px;
+            color: var(--soft);
+            font-family: var(--mono);
+            font-size: 0.78rem;
+        }
+
+        .streak-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            color: #0d1710;
+            background: var(--green);
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(24, 25, 22, 0.88);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .today-panel {
+            min-height: 440px;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 22px 22px 16px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+
+        .panel-title {
+            margin-bottom: 5px;
+            font-size: 1.18rem;
+            line-height: 1.2;
+        }
+
+        .panel-kicker {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 30px;
+            padding: 5px 9px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            color: var(--soft);
+            background: var(--panel-2);
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .status-chip.live {
+            border-color: rgba(48, 196, 107, 0.48);
+            color: #bfffd7;
+            background: rgba(48, 196, 107, 0.12);
+        }
+
+        .status-chip.warn {
+            border-color: rgba(255, 107, 87, 0.5);
+            color: #ffd0ca;
+            background: rgba(255, 107, 87, 0.12);
+        }
+
+        .today-body { padding: 18px 22px; }
+
+        .task-list, .mini-list {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .task-item {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: 12px;
+            align-items: center;
+            min-height: 58px;
+            padding: 10px;
+            border: 1px solid var(--line-soft);
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.035);
+            transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
+        }
+
+        .task-item:hover {
+            transform: translateY(-1px);
+            border-color: rgba(93, 169, 255, 0.42);
+            background: rgba(255, 255, 255, 0.055);
+        }
+
+        .task-item.done {
+            border-color: rgba(48, 196, 107, 0.36);
+            background: rgba(48, 196, 107, 0.08);
+        }
+
+        .video-checkbox {
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border: 2px solid #777d70;
+            border-radius: 5px;
+            background: #11120f;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .video-checkbox:checked {
+            border-color: var(--green);
+            background: var(--green);
+        }
+
+        .video-checkbox:checked::after {
+            content: "";
+            position: absolute;
+            left: 6px;
+            top: 2px;
+            width: 6px;
+            height: 12px;
+            border: solid #07130b;
+            border-width: 0 3px 3px 0;
+            transform: rotate(45deg);
+        }
+
+        .video-checkbox:focus-visible,
+        .title-input:focus,
+        .note-input:focus,
+        .command-button:focus-visible,
+        .repo-link:focus-visible,
+        .danger-link:focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 3px;
+        }
+
+        .task-main { min-width: 0; }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .video-tag { color: var(--violet); }
+        .video-tag.dp { color: var(--amber); }
+
+        .rolled-over-badge {
+            display: inline-flex;
+            align-items: center;
+            min-height: 20px;
+            padding: 2px 6px;
+            border-radius: 5px;
+            color: #fff0ed;
+            background: rgba(255, 107, 87, 0.22);
+        }
+
+        .title-input {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            padding: 5px 7px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            color: var(--ink);
+            background: transparent;
+            font-weight: 700;
+        }
+
+        .title-input:hover {
+            border-color: var(--line);
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        .task-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 7px 9px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            color: var(--soft);
+            background: var(--panel-2);
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            font-weight: 900;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .task-action:hover {
+            border-color: var(--blue);
+            color: #d7ebff;
+        }
+
+        .empty-state {
+            display: grid;
+            gap: 8px;
+            place-items: center;
+            min-height: 214px;
+            border: 1px dashed var(--line);
+            border-radius: 8px;
+            color: var(--soft);
+            text-align: center;
+        }
+
+        .empty-state strong { color: var(--ink); }
+
+        .today-footer {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: stretch;
+            padding: 16px 22px 22px;
+            border-top: 1px solid var(--line-soft);
+        }
+
+        .note-input {
+            min-height: 58px;
+            resize: vertical;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            padding: 10px 12px;
+            color: var(--ink);
+            background: #11120f;
+        }
+
+        .command-stack {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-content: start;
+        }
+
+        .command-button, .repo-link, .danger-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            padding: 8px 11px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--panel-2);
+            color: var(--ink);
+            font-family: var(--mono);
+            font-size: 0.74rem;
+            font-weight: 900;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .command-button.primary {
+            border-color: rgba(48, 196, 107, 0.58);
+            color: #07130b;
+            background: var(--green);
+        }
+
+        .command-button:hover, .repo-link:hover {
+            transform: translateY(-1px);
+            border-color: var(--blue);
+        }
+
+        .danger-link {
+            color: #ffd5cf;
+            background: rgba(255, 107, 87, 0.1);
+        }
+
+        .repo-panel { display: grid; align-content: start; }
+
+        .repo-art {
+            min-height: 156px;
+            border-bottom: 1px solid var(--line-soft);
+            background:
+                linear-gradient(135deg, rgba(93, 169, 255, 0.22), transparent 42%),
+                linear-gradient(315deg, rgba(255, 200, 87, 0.2), transparent 38%),
+                #141512;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .repo-art::before {
+            content: "";
+            position: absolute;
+            inset: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            background:
+                linear-gradient(90deg, transparent 0 44%, rgba(48, 196, 107, 0.35) 44% 47%, transparent 47%),
+                linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: auto, 28px 28px, 28px 28px;
+            transform: rotate(-2deg);
+        }
+
+        .repo-art::after {
+            content: "git commit -m dsa-day";
+            position: absolute;
+            left: 26px;
+            bottom: 24px;
+            padding: 7px 9px;
+            border-radius: 6px;
+            color: #d8ffe8;
+            background: rgba(0, 0, 0, 0.42);
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        .repo-body { padding: 20px; }
+
+        .repo-steps {
+            display: grid;
+            gap: 10px;
+            margin: 16px 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .repo-steps li {
+            display: grid;
+            grid-template-columns: 28px 1fr;
+            gap: 10px;
+            align-items: center;
+            color: var(--soft);
+        }
+
+        .step-index {
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            color: #07130b;
+            background: var(--amber);
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            font-weight: 900;
+        }
+
+        .repo-links { display: grid; gap: 8px; }
+
+        .stats-band {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .metric {
+            min-height: 138px;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(24, 25, 22, 0.86);
+        }
+
+        .metric-label {
+            margin-bottom: 12px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 0.74rem;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            margin-bottom: 9px;
+            font-family: var(--mono);
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .metric-sub {
+            margin-bottom: 12px;
+            color: var(--soft);
+            font-size: 0.88rem;
+        }
+
+        .bar {
+            height: 9px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .bar-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--green);
+            transition: width 220ms ease;
+        }
+
+        .bar-fill.graph { background: var(--violet); }
+        .bar-fill.dp { background: var(--amber); }
+        .bar-fill.today { background: var(--blue); }
+
+        .heatmap-panel {
+            margin-top: 18px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(24, 25, 22, 0.86);
+        }
+
+        .heatmap-top {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .heatmap-top h2 {
+            margin-bottom: 4px;
+            font-size: 1.05rem;
+        }
+
+        .heatmap-top p {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 0.72rem;
+        }
+
+        .legend-dot, .streak-cell {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+            background: #2a2c27;
+        }
+
+        .legend-dot.done, .streak-cell.done { background: var(--green); }
+        .legend-dot.today, .streak-cell.today { background: var(--blue); }
+        .legend-dot.missed, .streak-cell.missed { background: var(--coral); }
+
+        .streak-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(15px, 1fr));
+            gap: 6px;
+        }
+
+        .streak-cell { min-width: 15px; cursor: help; }
+        .streak-cell.future { background: #252720; }
+
+        .schedule-section { margin-top: 18px; }
+
+        .section-title-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .section-title-row h2 {
+            margin-bottom: 4px;
+            font-size: 1.3rem;
+        }
+
+        .section-title-row p {
+            margin-bottom: 0;
+            color: var(--muted);
+        }
+
+        .schedule-container {
+            display: grid;
+            gap: 18px;
+        }
+
+        .week-group {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(24, 25, 22, 0.7);
+            overflow: hidden;
+        }
+
+        .week-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 48px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--line-soft);
+            color: var(--soft);
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .day-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1px;
+            background: var(--line-soft);
+        }
+
+        .day-card {
+            min-width: 0;
+            padding: 14px;
+            background: rgba(24, 25, 22, 0.96);
+        }
+
+        .day-card.today {
+            background:
+                linear-gradient(135deg, rgba(93, 169, 255, 0.13), transparent 50%),
+                rgba(24, 25, 22, 0.98);
+        }
+
+        .day-card.past-complete {
+            background:
+                linear-gradient(135deg, rgba(48, 196, 107, 0.11), transparent 48%),
+                rgba(24, 25, 22, 0.98);
+        }
+
+        .day-card.past-incomplete {
+            background:
+                linear-gradient(135deg, rgba(255, 107, 87, 0.12), transparent 48%),
+                rgba(24, 25, 22, 0.98);
+        }
+
+        .day-card.future { opacity: 0.64; }
+
+        .day-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .day-date {
+            color: var(--ink);
+            font-family: var(--mono);
+            font-size: 0.86rem;
+            font-weight: 900;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            padding: 3px 7px;
+            border-radius: 5px;
+            color: var(--soft);
+            background: var(--panel-2);
+            font-family: var(--mono);
+            font-size: 0.66rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .badge.new {
+            color: #d7ebff;
+            background: rgba(93, 169, 255, 0.16);
+        }
+
+        .badge.revision {
+            color: #d8ffe8;
+            background: rgba(48, 196, 107, 0.15);
+        }
+
+        .badge.review {
+            color: #fff0c2;
+            background: rgba(255, 200, 87, 0.16);
+        }
+
+        .mini-list .task-item {
+            grid-template-columns: auto minmax(0, 1fr);
+            min-height: 52px;
+            padding: 9px;
+        }
+
+        .mini-list .task-action { display: none; }
+
+        .revision-item {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 10px;
+            align-items: center;
+            min-height: 56px;
+            padding: 10px;
+            border: 1px solid var(--line-soft);
+            border-radius: 7px;
+            color: var(--soft);
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        @media (max-width: 920px) {
+            .topbar, .hero-grid { grid-template-columns: 1fr; }
+            .date-stack { justify-items: start; }
+            .stats-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .today-footer { grid-template-columns: 1fr; }
+            .command-stack { justify-content: flex-start; }
+        }
+
+        @media (max-width: 620px) {
+            .app-shell {
+                width: min(100% - 20px, 1180px);
+                padding-top: 10px;
+            }
+
+            .topbar, .panel-header, .today-body, .today-footer, .repo-body, .heatmap-panel {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .brand-mark {
+                width: 48px;
+                height: 48px;
+            }
+
+            .stats-band { grid-template-columns: 1fr; }
+            .task-item { grid-template-columns: auto minmax(0, 1fr); }
+            .task-action { grid-column: 2; width: max-content; }
+            .heatmap-top, .section-title-row { align-items: flex-start; flex-direction: column; }
+            .day-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand-mark">DSA</div>
+            <div>
+                <p class="eyebrow">Graph + DP sprint</p>
+                <h1>DSA Mission Board</h1>
+                <p class="subtitle" id="motivationText">Open the board, finish the day, leave a commit-sized proof.</p>
+            </div>
+            <div class="date-stack">
+                <span id="liveDate">Loading date</span>
+                <span class="streak-pill" id="streakCounter">0 day streak</span>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero-grid" aria-label="Today and repo workflow">
+                <article class="panel today-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Today's Focus</h2>
+                            <p class="panel-kicker" id="todaySummary">Loading your current sprint.</p>
+                        </div>
+                        <span class="status-chip live" id="todayBadge">Live</span>
+                    </div>
+                    <div class="today-body">
+                        <ul class="task-list" id="todayTaskList"></ul>
+                    </div>
+                    <div class="today-footer">
+                        <textarea class="note-input" id="dailyNote" rows="3" maxlength="240" placeholder="Daily commit note..."></textarea>
+                        <div class="command-stack">
+                            <a class="command-button primary" href="#scheduleContainer">Open plan</a>
+                            <a class="command-button" href="https://www.youtube.com/watch?v=5JGiZnr6B5w&amp;list=PLpIkg8OmuX-LZB9jYzbbZchk277H5CbdY" target="_blank" rel="noreferrer">Graph list</a>
+                            <a class="command-button" href="https://www.youtube.com/watch?v=7eLMOE1jnls&amp;list=PLpIkg8OmuX-JhFpkhgrAwZRtukO0SkwAt" target="_blank" rel="noreferrer">DP list</a>
+                            <button class="danger-link" id="resetButton" type="button">Reset</button>
+                        </div>
+                    </div>
+                </article>
+
+                <aside class="panel repo-panel">
+                    <div class="repo-art" aria-hidden="true"></div>
+                    <div class="repo-body">
+                        <p class="eyebrow">Outside world mode</p>
+                        <h2 class="panel-title">Learn like a builder</h2>
+                        <p class="panel-kicker">Turn each lesson into a tiny repo habit: watch, code, explain, push.</p>
+                        <ol class="repo-steps">
+                            <li><span class="step-index">1</span><span>Watch the scheduled topic.</span></li>
+                            <li><span class="step-index">2</span><span>Implement one clean solution.</span></li>
+                            <li><span class="step-index">3</span><span>Write the idea in your own words.</span></li>
+                        </ol>
+                        <div class="repo-links">
+                            <a class="repo-link" href="https://github.com/cp-algorithms/cp-algorithms" target="_blank" rel="noreferrer">CP Algorithms repo</a>
+                            <a class="repo-link" href="https://github.com/TheAlgorithms/C-Plus-Plus" target="_blank" rel="noreferrer">The Algorithms C++</a>
+                            <a class="repo-link" href="https://github.com/search?q=data+structures+algorithms&amp;type=repositories" target="_blank" rel="noreferrer">GitHub DSA search</a>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+
+            <section class="stats-band" aria-label="Progress">
+                <article class="metric">
+                    <div class="metric-label">Total Progress</div>
+                    <div class="metric-value" id="totalPct">0%</div>
+                    <p class="metric-sub" id="totalText">0 / 90 complete</p>
+                    <div class="bar"><div class="bar-fill" id="totalBar"></div></div>
+                </article>
+                <article class="metric">
+                    <div class="metric-label">Graph</div>
+                    <div class="metric-value" id="graphPct">0%</div>
+                    <p class="metric-sub" id="graphText">0 / 48 complete</p>
+                    <div class="bar"><div class="bar-fill graph" id="graphBar"></div></div>
+                </article>
+                <article class="metric">
+                    <div class="metric-label">DP</div>
+                    <div class="metric-value" id="dpPct">0%</div>
+                    <p class="metric-sub" id="dpText">0 / 42 complete</p>
+                    <div class="bar"><div class="bar-fill dp" id="dpBar"></div></div>
+                </article>
+                <article class="metric">
+                    <div class="metric-label">Today</div>
+                    <div class="metric-value" id="todayPct">0%</div>
+                    <p class="metric-sub" id="todayText">0 tasks complete</p>
+                    <div class="bar"><div class="bar-fill today" id="todayBar"></div></div>
+                </article>
+            </section>
+
+            <section class="heatmap-panel" aria-label="Activity heatmap">
+                <div class="heatmap-top">
+                    <div>
+                        <h2>Contribution Streak</h2>
+                        <p id="heatmapSummary">Each block is one day of the sprint.</p>
+                    </div>
+                    <div class="legend" aria-hidden="true">
+                        <span>missed</span><span class="legend-dot missed"></span>
+                        <span>today</span><span class="legend-dot today"></span>
+                        <span>done</span><span class="legend-dot done"></span>
+                    </div>
+                </div>
+                <div class="streak-strip" id="streakStrip"></div>
+            </section>
+
+            <section class="schedule-section" aria-label="Full DSA timetable">
+                <div class="section-title-row">
+                    <div>
+                        <h2>Full Timetable</h2>
+                        <p>June 24 to July 31, with Sundays reserved for revision.</p>
+                    </div>
+                    <span class="status-chip" id="sprintWindow">38 days</span>
+                </div>
+                <div class="schedule-container" id="scheduleContainer"></div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "dsa-mission-board-state-v2";
+        const LEGACY_STORAGE_KEY = "dsa-tracker-state";
+        const START_DATE_STR = "2026-06-24";
+        const END_DATE_STR = "2026-07-31";
+        const TOTAL_GRAPH = 48;
+        const TOTAL_DP = 42;
+        const GRAPH_URL_BASE = "https://www.youtube.com/watch?v=5JGiZnr6B5w&list=PLpIkg8OmuX-LZB9jYzbbZchk277H5CbdY";
+        const DP_URL_BASE = "https://www.youtube.com/watch?v=7eLMOE1jnls&list=PLpIkg8OmuX-JhFpkhgrAwZRtukO0SkwAt";
+
+        const SCHEDULE_START = parseLocalDate(START_DATE_STR);
+        const SCHEDULE_END = parseLocalDate(END_DATE_STR);
+
+        let state = {
+            videos: { graph: [], dp: [] },
+            revisionsDone: {},
+            dailyNotes: {}
+        };
+
+        function parseLocalDate(value) {
+            const parts = value.split("-").map(Number);
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+
+        function dateKey(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        function startOfToday() {
+            const now = new Date();
+            return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        }
+
+        function addDays(date, amount) {
+            const next = new Date(date);
+            next.setDate(next.getDate() + amount);
+            return next;
+        }
+
+        function clampPercent(value) {
+            return Math.max(0, Math.min(100, value));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state.videos = parsed.videos || state.videos;
+                    state.revisionsDone = parsed.revisionsDone || {};
+                    state.dailyNotes = parsed.dailyNotes || {};
+                    ensureVideoList("graph", TOTAL_GRAPH, GRAPH_URL_BASE);
+                    ensureVideoList("dp", TOTAL_DP, DP_URL_BASE);
+                    saveState(false);
+                    return;
+                } catch (error) {
+                    console.warn("Could not load saved DSA state.", error);
+                }
+            }
+
+            generateInitialState();
+            saveState(false);
+        }
+
+        function ensureVideoList(type, total, url) {
+            if (!Array.isArray(state.videos[type])) {
+                state.videos[type] = [];
+            }
+
+            for (let i = 1; i <= total; i += 1) {
+                if (!state.videos[type][i - 1]) {
+                    state.videos[type][i - 1] = createVideo(type, i, url);
+                } else {
+                    state.videos[type][i - 1] = {
+                        ...createVideo(type, i, url),
+                        ...state.videos[type][i - 1],
+                        type,
+                        index: i
+                    };
+                }
+            }
+
+            state.videos[type] = state.videos[type].slice(0, total);
+        }
+
+        function createVideo(type, index, url) {
+            return {
+                id: `${type[0]}${index}`,
+                type,
+                index,
+                title: `${type === "graph" ? "Graph" : "DP"} #${index}`,
+                url,
+                done: false
+            };
+        }
+
+        function generateInitialState() {
+            state.videos.graph = [];
+            state.videos.dp = [];
+
+            for (let i = 1; i <= TOTAL_GRAPH; i += 1) {
+                state.videos.graph.push(createVideo("graph", i, GRAPH_URL_BASE));
+            }
+
+            for (let i = 1; i <= TOTAL_DP; i += 1) {
+                state.videos.dp.push(createVideo("dp", i, DP_URL_BASE));
+            }
+        }
+
+        function saveState(refresh = true) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (refresh) updateUI();
+        }
+
+        function generateSchedule() {
+            const today = startOfToday();
+            const dates = [];
+            let current = new Date(SCHEDULE_START);
+
+            while (current <= SCHEDULE_END) {
+                dates.push(new Date(current));
+                current = addDays(current, 1);
+            }
+
+            const newContentDays = dates.filter((date) => date.getDay() !== 0).length;
+            const totalVideos = TOTAL_GRAPH + TOTAL_DP;
+            const baseVideosPerDay = Math.floor(totalVideos / newContentDays);
+            const extraVideos = totalVideos % newContentDays;
+            let extraVideosAssigned = 0;
+            let graphIndex = 0;
+            let dpIndex = 0;
+
+            return dates.map((date) => {
+                const dayOfWeek = date.getDay();
+                const key = dateKey(date);
+                let dayType = "new";
+
+                if (dayOfWeek === 0) dayType = "revision";
+                else if (dayOfWeek === 3) dayType = "new+review";
+
+                const plan = {
+                    date,
+                    dateStr: key,
+                    dayType,
+                    videos: [],
+                    isPast: date < today,
+                    isToday: date.getTime() === today.getTime(),
+                    isFuture: date > today
+                };
+
+                if (dayType !== "revision") {
+                    let videosForDay = baseVideosPerDay;
+                    if (extraVideosAssigned < extraVideos) {
+                        videosForDay += 1;
+                        extraVideosAssigned += 1;
+                    }
+
+                    for (let i = 0; i < videosForDay; i += 1) {
+                        const graphRemaining = TOTAL_GRAPH - graphIndex;
+                        const dpRemaining = TOTAL_DP - dpIndex;
+                        if (graphRemaining === 0 && dpRemaining === 0) break;
+
+                        let pickGraph = false;
+                        if (graphRemaining === 0) pickGraph = false;
+                        else if (dpRemaining === 0) pickGraph = true;
+                        else {
+                            const totalAssigned = graphIndex + dpIndex;
+                            const expectedGraph = Math.round(totalAssigned * (TOTAL_GRAPH / totalVideos));
+                            pickGraph = graphIndex <= expectedGraph;
+                        }
+
+                        if (pickGraph) {
+                            plan.videos.push(state.videos.graph[graphIndex]);
+                            graphIndex += 1;
+                        } else {
+                            plan.videos.push(state.videos.dp[dpIndex]);
+                            dpIndex += 1;
+                        }
+                    }
+                }
+
+                return plan;
+            });
+        }
+
+        function getDayStatus(dayPlan) {
+            if (dayPlan.dayType === "revision") {
+                if (state.revisionsDone[dayPlan.dateStr]) return "done";
+                if (dayPlan.isPast) return "missed";
+                if (dayPlan.isToday) return "today";
+                return "future";
+            }
+
+            const allDone = dayPlan.videos.length > 0 && dayPlan.videos.every((video) => video.done);
+            if (allDone) return "done";
+            if (dayPlan.isPast) return "missed";
+            if (dayPlan.isToday) return "today";
+            return "future";
+        }
+
+        function getMissedVideos(schedule) {
+            const missed = [];
+            schedule.forEach((plan) => {
+                if (plan.isPast && plan.dayType !== "revision") {
+                    plan.videos.forEach((video) => {
+                        if (!video.done) missed.push(video);
+                    });
+                }
+            });
+            return missed;
+        }
+
+        function getTodayTasks(schedule) {
+            const todayPlan = schedule.find((plan) => plan.isToday);
+            const missed = getMissedVideos(schedule);
+            const tasks = [];
+            missed.forEach((video) => tasks.push({ video, rollover: true }));
+
+            if (todayPlan && todayPlan.dayType !== "revision") {
+                todayPlan.videos.forEach((video) => {
+                    if (!missed.some((missedVideo) => missedVideo.id === video.id)) {
+                        tasks.push({ video, rollover: false });
+                    }
+                });
+            }
+
+            return { todayPlan, missed, tasks };
+        }
+
+        function updateUI() {
+            const schedule = generateSchedule();
+            updateDate();
+            updateProgress(schedule);
+            updateToday(schedule);
+            updateHeatmap(schedule);
+            renderSchedule(schedule);
+        }
+
+        function updateDate() {
+            const today = startOfToday();
+            document.getElementById("liveDate").textContent = today.toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "short",
+                day: "numeric",
+                year: "numeric"
+            });
+        }
+
+        function updateProgress(schedule) {
+            const graphDone = state.videos.graph.filter((video) => video.done).length;
+            const dpDone = state.videos.dp.filter((video) => video.done).length;
+            const totalDone = graphDone + dpDone;
+            const totalCount = TOTAL_GRAPH + TOTAL_DP;
+            const graphPct = Math.round((graphDone / TOTAL_GRAPH) * 100);
+            const dpPct = Math.round((dpDone / TOTAL_DP) * 100);
+            const totalPct = Math.round((totalDone / totalCount) * 100);
+            const todayTasks = getTodayTasks(schedule).tasks;
+            const todayDone = todayTasks.filter((task) => task.video.done).length;
+            const todayPct = todayTasks.length ? Math.round((todayDone / todayTasks.length) * 100) : 100;
+
+            setMetric("graph", graphPct, `${graphDone} / ${TOTAL_GRAPH} complete`);
+            setMetric("dp", dpPct, `${dpDone} / ${TOTAL_DP} complete`);
+            setMetric("total", totalPct, `${totalDone} / ${totalCount} complete`);
+
+            document.getElementById("todayPct").textContent = `${todayPct}%`;
+            document.getElementById("todayText").textContent = todayTasks.length
+                ? `${todayDone} / ${todayTasks.length} tasks complete`
+                : "No tasks scheduled";
+            document.getElementById("todayBar").style.width = `${clampPercent(todayPct)}%`;
+
+            const motivation = document.getElementById("motivationText");
+            if (totalPct === 100) motivation.textContent = "Sprint complete. That is real proof of consistency.";
+            else if (todayTasks.length && todayDone === todayTasks.length) motivation.textContent = "Today is shipped. Protect the streak and rest clean.";
+            else if (getMissedVideos(schedule).length > 0) motivation.textContent = "A small catch-up today beats a huge restart tomorrow.";
+            else if (totalPct >= 70) motivation.textContent = "The finish line is visible. Keep the daily proof moving.";
+            else if (totalPct >= 30) motivation.textContent = "Momentum is building. One solved idea at a time.";
+            else motivation.textContent = "Start the session. The board gets lighter after the first check.";
+        }
+
+        function setMetric(type, pct, text) {
+            document.getElementById(`${type}Pct`).textContent = `${pct}%`;
+            document.getElementById(`${type}Text`).textContent = text;
+            document.getElementById(`${type}Bar`).style.width = `${clampPercent(pct)}%`;
+        }
+
+        function updateToday(schedule) {
+            const { todayPlan, missed, tasks } = getTodayTasks(schedule);
+            const taskList = document.getElementById("todayTaskList");
+            const todaySummary = document.getElementById("todaySummary");
+            const todayBadge = document.getElementById("todayBadge");
+            const note = document.getElementById("dailyNote");
+            const todayKey = dateKey(startOfToday());
+
+            taskList.innerHTML = "";
+            note.value = state.dailyNotes[todayKey] || "";
+
+            if (!todayPlan) {
+                todayBadge.textContent = startOfToday() < SCHEDULE_START ? "Soon" : "Done";
+                todayBadge.className = "status-chip";
+                todaySummary.textContent = startOfToday() < SCHEDULE_START
+                    ? "The sprint starts on June 24, 2026."
+                    : "The sprint window is complete. Review the archive below.";
+                renderEmptyState(taskList, "No active sprint day", "Use the timetable below for review.");
+                return;
+            }
+
+            if (todayPlan.dayType === "revision") {
+                todayBadge.textContent = "Review";
+                todayBadge.className = "status-chip live";
+                todaySummary.textContent = "Sunday is for revising what you already unlocked.";
+                renderRevisionTask(taskList, todayPlan, schedule);
+                return;
+            }
+
+            const doneCount = tasks.filter((task) => task.video.done).length;
+            todayBadge.textContent = missed.length ? `${missed.length} late` : "Live";
+            todayBadge.className = missed.length ? "status-chip warn" : "status-chip live";
+            todaySummary.textContent = tasks.length
+                ? `${doneCount} of ${tasks.length} tasks complete. ${missed.length ? "Catch-up is stacked first." : "Clean day. Keep it simple."}`
+                : "No new videos today.";
+
+            if (!tasks.length) {
+                renderEmptyState(taskList, "No videos scheduled", "Use this day for notes and revision.");
+                return;
+            }
+
+            tasks.forEach((task) => {
+                taskList.appendChild(createVideoTask(task.video, { rollover: task.rollover, compact: false }));
+            });
+        }
+
+        function updateHeatmap(schedule) {
+            const strip = document.getElementById("streakStrip");
+            const streakCounter = document.getElementById("streakCounter");
+            const heatmapSummary = document.getElementById("heatmapSummary");
+            const todayIndex = schedule.findIndex((plan) => plan.isToday);
+            const fallbackIndex = schedule.reduce((latest, plan, index) => plan.date < startOfToday() ? index : latest, -1);
+            const endIndex = todayIndex >= 0 ? todayIndex : fallbackIndex;
+            let streak = 0;
+
+            for (let i = endIndex; i >= 0; i -= 1) {
+                const status = getDayStatus(schedule[i]);
+                if (status === "done") streak += 1;
+                else if (schedule[i].isToday) continue;
+                else break;
+            }
+
+            streakCounter.textContent = `${streak} day${streak === 1 ? "" : "s"} streak`;
+            heatmapSummary.textContent = `${schedule.length} sprint days. Green means shipped, red means catch-up.`;
+            strip.innerHTML = "";
+
+            schedule.forEach((plan) => {
+                const cell = document.createElement("span");
+                const status = getDayStatus(plan);
+                const label = plan.date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+                cell.className = `streak-cell ${status}`;
+                cell.title = `${label}: ${humanDayType(plan.dayType)}`;
+                strip.appendChild(cell);
+            });
+        }
+
+        function renderSchedule(schedule) {
+            const container = document.getElementById("scheduleContainer");
+            container.innerHTML = "";
+            let weekCount = 1;
+            let weekGroup = createWeekGroup(weekCount, schedule[0]);
+
+            schedule.forEach((plan, index) => {
+                if (plan.date.getDay() === 1 && index !== 0) {
+                    container.appendChild(weekGroup.group);
+                    weekCount += 1;
+                    weekGroup = createWeekGroup(weekCount, plan);
+                }
+                weekGroup.grid.appendChild(createDayCard(plan, schedule));
+            });
+
+            container.appendChild(weekGroup.group);
+        }
+
+        function createWeekGroup(weekCount, firstPlan) {
+            const group = document.createElement("section");
+            group.className = "week-group";
+            const header = document.createElement("div");
+            header.className = "week-header";
+            const title = document.createElement("span");
+            title.textContent = `Week ${weekCount}`;
+            const range = document.createElement("span");
+            range.textContent = firstPlan.date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+            const grid = document.createElement("div");
+            grid.className = "day-grid";
+            header.append(title, range);
+            group.append(header, grid);
+            return { group, grid };
+        }
+
+        function createDayCard(plan, schedule) {
+            const card = document.createElement("article");
+            const status = getDayStatus(plan);
+            card.className = `day-card ${status === "done" && plan.isPast ? "past-complete" : ""} ${status === "missed" ? "past-incomplete" : ""} ${plan.isToday ? "today" : ""} ${plan.isFuture ? "future" : ""}`;
+            const header = document.createElement("div");
+            header.className = "day-header";
+            const date = document.createElement("div");
+            date.className = "day-date";
+            date.textContent = plan.date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + (plan.isToday ? " Today" : "");
+            const badge = document.createElement("span");
+            badge.className = `badge ${plan.dayType === "revision" ? "revision" : plan.dayType.includes("review") ? "review" : "new"}`;
+            badge.textContent = humanDayType(plan.dayType);
+            header.append(date, badge);
+            card.appendChild(header);
+
+            const list = document.createElement("ul");
+            list.className = "mini-list";
+
+            if (plan.dayType === "revision") {
+                renderRevisionTask(list, plan, schedule);
+            } else if (!plan.videos.length) {
+                renderEmptyState(list, "No videos", "Use the slot for review.");
+            } else {
+                plan.videos.forEach((video) => list.appendChild(createVideoTask(video, { compact: true })));
+            }
+
+            card.appendChild(list);
+            return card;
+        }
+
+        function createVideoTask(video, options = {}) {
+            const item = document.createElement("li");
+            item.className = `task-item ${video.done ? "done" : ""}`;
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.className = "video-checkbox";
+            checkbox.checked = video.done;
+            checkbox.setAttribute("aria-label", `Mark ${video.title} complete`);
+            checkbox.addEventListener("change", () => {
+                video.done = checkbox.checked;
+                saveState();
+            });
+
+            const main = document.createElement("div");
+            main.className = "task-main";
+            const meta = document.createElement("div");
+            meta.className = "task-meta";
+            const tag = document.createElement("span");
+            tag.className = `video-tag ${video.type}`;
+            tag.textContent = `${video.type.toUpperCase()} #${video.index}`;
+            meta.appendChild(tag);
+
+            if (options.rollover) {
+                const rollover = document.createElement("span");
+                rollover.className = "rolled-over-badge";
+                rollover.textContent = "missed";
+                meta.appendChild(rollover);
+            }
+
+            const title = document.createElement("input");
+            title.className = "title-input";
+            title.type = "text";
+            title.value = video.title;
+            title.placeholder = "Add topic title";
+            title.addEventListener("change", () => {
+                video.title = title.value.trim() || `${video.type === "graph" ? "Graph" : "DP"} #${video.index}`;
+                saveState();
+            });
+
+            main.append(meta, title);
+            item.append(checkbox, main);
+
+            if (!options.compact) {
+                const link = document.createElement("a");
+                link.className = "task-action";
+                link.href = video.url;
+                link.target = "_blank";
+                link.rel = "noreferrer";
+                link.textContent = "Open";
+                item.appendChild(link);
+            }
+
+            return item;
+        }
+
+        function renderRevisionTask(container, plan, schedule) {
+            const doneThisWeek = getDoneVideosForRevision(plan, schedule);
+            const item = document.createElement("li");
+            item.className = "revision-item";
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.className = "video-checkbox";
+            checkbox.checked = Boolean(state.revisionsDone[plan.dateStr]);
+            checkbox.setAttribute("aria-label", "Mark revision complete");
+            checkbox.addEventListener("change", () => {
+                if (checkbox.checked) state.revisionsDone[plan.dateStr] = true;
+                else delete state.revisionsDone[plan.dateStr];
+                saveState();
+            });
+            const text = document.createElement("div");
+            const strong = document.createElement("strong");
+            strong.textContent = "Revision block";
+            const detail = document.createElement("span");
+            detail.textContent = `${doneThisWeek.length} completed videos ready to revise.`;
+            text.append(strong, document.createElement("br"), detail);
+            item.append(checkbox, text);
+            container.appendChild(item);
+        }
+
+        function getDoneVideosForRevision(plan, schedule) {
+            const weekStart = addDays(plan.date, -6);
+            const done = [];
+            schedule.forEach((candidate) => {
+                if (candidate.date >= weekStart && candidate.date < plan.date && candidate.dayType !== "revision") {
+                    candidate.videos.forEach((video) => {
+                        if (video.done) done.push(video);
+                    });
+                }
+            });
+            return done;
+        }
+
+        function renderEmptyState(container, title, text) {
+            const item = document.createElement("li");
+            item.className = "empty-state";
+            const wrap = document.createElement("div");
+            const strong = document.createElement("strong");
+            strong.textContent = title;
+            const detail = document.createElement("span");
+            detail.textContent = text;
+            wrap.append(strong, document.createElement("br"), detail);
+            item.appendChild(wrap);
+            container.appendChild(item);
+        }
+
+        function humanDayType(type) {
+            if (type === "revision") return "Revision";
+            if (type === "new+review") return "New + review";
+            return "New";
+        }
+
+        document.getElementById("dailyNote").addEventListener("input", (event) => {
+            const key = dateKey(startOfToday());
+            state.dailyNotes[key] = event.target.value;
+            saveState(false);
+        });
+
+        document.getElementById("resetButton").addEventListener("click", () => {
+            const confirmed = window.confirm("Reset all DSA Mission Board progress on this browser?");
+            if (!confirmed) return;
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
+            state = { videos: { graph: [], dp: [] }, revisionsDone: {}, dailyNotes: {} };
+            generateInitialState();
+            saveState();
+        });
+
+        loadState();
+        updateUI();
+    </script>
+</body>
+</html>
